@@ -6,3 +6,6 @@ app/package
 .env
 # scratch data files authors keep locally (raw puzzle drafts etc.)
 **/data/_*
+
+# рабочие документы (идеи, тудулисты, заметки сессий) — только локально/в Drive
+**/_work/
