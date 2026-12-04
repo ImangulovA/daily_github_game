@@ -64,8 +64,8 @@ All JSON. Errors: `{error:"<code>"}` with 4xx. Auth = the `acct` cookie.
 | `POST /api/delete-account` | cookie | `{confirm:"DELETE"}` | deletes everything, clears cookie |
 
 `game` = the localStorage prefix owner id from the hub `GAMES` registry
-(`battleships`, `train-tracks`, `worldplay-ru`, `acrostic-ru`, `krugozor`, `anagram`,
-`ruanagram`, `rucatfish`). Merge rule: section 6.1, implemented once in
+(`battleships`, `train-tracks`, `worldplay-ru`, `acrostic-ru`, `anagram`,
+`ruanagram`, `rucatfish`, `krugozor-ru`). Merge rule: section 6.1, implemented once in
 `games-accounts/src/merge.js` and copied byte-identically to
 `app/src/lib/platform/merge.js`.
 Linking a second identity (section 4.3): signed-in user starts the same flow;
