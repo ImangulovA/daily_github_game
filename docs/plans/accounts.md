@@ -337,6 +337,37 @@ archive in the hub are right on a fresh device even before any game is opened.
 
 Each step ends with a live check: play a day on one profile, see it on the other.
 
+### Status (2026-12-04)
+
+Done: steps 1-4.
+- Backend live: Worker `games-accounts` (repo ImangulovA/games-accounts), D1
+  `games-accounts`, served at `imangulov.uk/api` via Service Binding in the
+  `imangulov-uk` proxy. Google OAuth (app published, brand verification pending,
+  logo `/brand/logo-120.png`, policy `/privacy/`) and email links via Resend
+  (`MAIL_MODE="resend"`, secret `RESEND_API_KEY`). Both tested by Amal.
+- Step 4: destination_unknown and acrosstikh run the template client with
+  `ACCOUNTS_API = '/api'`; header shows «Войти». Server-level two-device sync
+  check passed (temp user, then /api/delete-account). Their stats Workers are
+  still off (STATS_API '').
+- Hub button still gated: `/acct/acct.js` `gated()` shows it only with `?acct=1`
+  (sticky `acct_beta`) or on `/account/`. Remove the gate in step 7.
+
+How step 4 was ported (repeat for 5 and 6):
+1. `git pull`, then `git format-patch 4daf7b8~1..576bdd7 -- app tools .gitattributes`
+   in this template, `git am --3way` in the game. On conflict: `git apply
+   --exclude=<file>` the rest and hand-merge that file (acrosstikh: vite.config.js).
+2. Set `ACCOUNTS_API = '/api'` in `app/src/lib/config.js`.
+3. `node --test src/lib/platform/`, push, wait for Actions, headless check of
+   the header, API-level sync test with a temp user.
+4. Check the game id matches the hub registry (`games-registry.js`).
+
+Step 5 notes: battleships and train_tracks are older platform copies; also bring
+in `platform/streak.js`. Their ids: `battleships`, `train-tracks`.
+
+Open follow-ups: hub cards use the old streak rule (cabinet uses streak.js);
+"Завершено" counts finished only; collapse the devices list in the cabinet;
+"won" field.
+
 ## 10. Questions for Amal
 
 1. Providers for v1: Google + Yandex + passkey (recommended), or other?
