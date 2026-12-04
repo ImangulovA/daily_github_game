@@ -339,7 +339,7 @@ Each step ends with a live check: play a day on one profile, see it on the other
 
 ### Status (2026-12-04)
 
-Done: steps 1-5.
+Done: steps 1-6. Next: step 7 (hub).
 - Backend live: Worker `games-accounts` (repo ImangulovA/games-accounts), D1
   `games-accounts`, served at `imangulov.uk/api` via Service Binding in the
   `imangulov-uk` proxy. Google OAuth (app published, brand verification pending,
@@ -371,6 +371,18 @@ How step 4 was ported (repeat for 5 and 6):
   inserted into D1 (users + 2 sessions via `wrangler d1 execute --remote`),
   push on session A, pull on B for both ids, then /api/delete-account.
   Script: same approach works for step 6 if `git am` conflicts.
+
+- Step 6 (2026-12-04): anagram-daily (9c05f0e), ru-anagram-daily (3884b63),
+  krugozor (92eec66). The anagram games are on the platform now (storage.js =
+  template, key `<GAME.id>_day`), so kind `anagram` in 2.3 is outdated: they
+  sync like platform games. Script `tools/accounts_port/port_step6.py`: same
+  file copies as step 5; for the anagram shells (afterNavigate/applyRoute) it
+  awaits `waitFirstSync` inside applyRoute (with a route-generation guard) and
+  re-reads the landing status on `acct:synced`. Anagrams now use streak.js
+  (rule changed from "consecutive finished indexes"). `lang:'en'` only for
+  anagram-daily. Live check passed (`live_check.py` with the three ids).
+  Note: these commits also swept in a parallel session's share.js rollout
+  (share.js + share code in +page); the committed state builds and tests pass.
 
 Open follow-ups: hub cards use the old streak rule (cabinet uses streak.js);
 "Завершено" counts finished only; collapse the devices list in the cabinet;
