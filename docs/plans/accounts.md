@@ -339,7 +339,7 @@ Each step ends with a live check: play a day on one profile, see it on the other
 
 ### Status (2026-12-04)
 
-Done: steps 1-6. Next: step 7 (hub).
+Done: steps 1-7. Next: step 8 (ru-catfishing).
 - Backend live: Worker `games-accounts` (repo ImangulovA/games-accounts), D1
   `games-accounts`, served at `imangulov.uk/api` via Service Binding in the
   `imangulov-uk` proxy. Google OAuth (app published, brand verification pending,
@@ -383,6 +383,15 @@ How step 4 was ported (repeat for 5 and 6):
   anagram-daily. Live check passed (`live_check.py` with the three ids).
   Note: these commits also swept in a parallel session's share.js rollout
   (share.js + share code in +page); the committed state builds and tests pass.
+
+- Step 7 (2026-12-04): hub. Button and `pullAll` were already in `/acct/acct.js`
+  (20a606f); step 7 removed the pre-launch gate (`gated()`, `?acct=1`,
+  `acct_beta`) in ImangulovA.github.io 8ef983c. Accounts are now visible to
+  everyone on every game and the hub. Live check `tools/accounts_port/hub_check.py`
+  passed: temp user, session A pushes battleships/150 and krugozor-ru/151, a clean
+  headless browser with session B opens `/`: avatar shown, both days land in
+  localStorage; signed-out clean browser sees «Sign in» (hub is `lang="en"`).
+  `rucatfish` is in the hub registry but has no server records until step 8.
 
 Open follow-ups: hub cards use the old streak rule (cabinet uses streak.js);
 "Завершено" counts finished only; collapse the devices list in the cabinet;
