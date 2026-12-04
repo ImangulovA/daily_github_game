@@ -1,12 +1,77 @@
 # Accounts: one sign-in, game history on every device
 
-Status: DRAFT for approval (2026-12-04, TODO step ж, session 1). No code yet.
+Status: APPROVED with the decisions in section 0 (2026-12-04). Implementation started.
 Scope: every daily game on `imangulov.uk` plus the hub (site root `/`).
 
 **Primary domain: `imangulov.uk`** (bought 2026-12-04, Cloudflare). It is a
 Worker proxying the GitHub Pages site; `imangulova.github.io` stays up only for
 the one-time progress move (`migrate.js`) and is NOT an origin accounts work on.
 Everything below that says "the origin" means `https://imangulov.uk`.
+
+## 0. DECISIONS (Amal, 2026-12-04) — these OVERRIDE anything below
+
+1. Providers v1: **Google + email magic link**. No Yandex, no passkey, no Telegram in v1.
+2. Email is in v1. Mail API: Resend (pluggable sender; `MAIL_MODE=log` for dev
+   prints the link instead of sending). Amal must create the Resend account and
+   add its DNS records on imangulov.uk; until then email runs in `log` mode.
+3. Worker `games-accounts` + D1 `games-accounts` on the same Cloudflare account
+   as the stats Workers and the imangulov-uk proxy. Code in
+   `personal_projects/games-accounts/` (own git repo).
+4. Header: a circle with the first letter of the name; click -> menu
+   («Вошли как …», «Личный кабинет», «Выйти»). Signed out: «Войти».
+   **Personal cabinet** page `https://imangulov.uk/account/` (file
+   `ImangulovA.github.io/account/index.html`, plain JS like the hub) with short
+   stats per game (played, finished/won, current streak, best streak, last
+   played), sign-in methods, devices (sessions, revoke), export, sign out,
+   delete account.
+5. **Same origin, cookie session.** The API lives at `https://imangulov.uk/api/*`.
+   The proxy Worker `imangulov-uk` forwards `/api/*` to `games-accounts` through
+   a Service Binding (`ACCOUNTS`); everything else is proxied to Pages as now.
+   Consequences (replace sections 2.2, 3, 4.1, 6.2 CORS, 7 config, 8 token risk):
+   - Session = cookie `acct=<token>`; `HttpOnly; Secure; SameSite=Lax; Path=/api;
+     Max-Age=15552000` (180 d, sliding). The token is never visible to page JS
+     and never stored in localStorage. D1 stores only SHA-256(token).
+   - No CORS at all in production (same origin). Dev: vite `server.proxy`
+     `/api` -> `http://127.0.0.1:8787` (wrangler dev), so the client always calls
+     relative `/api/...` with `credentials: 'same-origin'`.
+   - CSRF: every state-changing request (POST) must carry header
+     `X-Acct: 1` (forces a preflight cross-site; same-origin calls are free) and
+     the Worker also checks `Origin` is `https://imangulov.uk` or a localhost dev
+     origin when the header `Origin` is present.
+   - The client learns sign-in state only from `GET /api/me` (200 or 401).
+     It may cache `{name, initial}` in localStorage `acct_user` for instant
+     header render; that cache is not a credential.
+   - `config.js`: `ACCOUNTS_API = '/api'` (`''` = feature off).
+   - Old origin `imangulova.github.io` gets no accounts (migrate.js redirects).
+
+### 0.1 API contract (both the Worker and the client build exactly this)
+
+All JSON. Errors: `{error:"<code>"}` with 4xx. Auth = the `acct` cookie.
+
+| Route | Auth | Request | Response |
+|---|---|---|---|
+| `GET /api/auth/google/start?return=<url>` | - | `return` must start with `https://imangulov.uk/` or `http://localhost:<port>/` | 302 to Google (state+PKCE in `auth_states`, 10 min) |
+| `GET /api/auth/google/callback` | - | from Google | sets cookie, 302 to `return` |
+| `POST /api/auth/email/start` | - | `{email, return}` | `{ok:true}` always (no account enumeration); sends link `https://imangulov.uk/api/auth/email/verify?t=<one-time token>` valid 15 min, single use; rate limit 5/hour per email and per IP |
+| `GET /api/auth/email/verify?t=` | - | | sets cookie, 302 to `return`; expired/used -> 302 to `https://imangulov.uk/account/?error=link` |
+| `GET /api/me` | cookie | | `{user:{id,name,initial}, identities:[{provider,email}], sessions:[{id,current,userAgent,lastSeen}]}` or 401 |
+| `PATCH`-like `POST /api/me` | cookie | `{name}` | `{user}` |
+| `POST /api/sync` | cookie | `{game, since, records:[{day, blob, finished, finishedAt, updatedAt}]}` (max 256 KB) | `{records:[same shape, merged server state with updated_at > since, plus every pushed day], since:<new cursor>}` |
+| `GET /api/pull-all?cursor=` | cookie | | `{records:[{game, day, blob, finished, finishedAt, updatedAt}], next:<cursor or null>}` (pages of 2000) |
+| `POST /api/logout` | cookie | `{all?:bool}` | clears cookie (+ all sessions if `all`) |
+| `POST /api/sessions/revoke` | cookie | `{id}` | `{ok:true}` |
+| `GET /api/export` | cookie | | JSON of everything |
+| `POST /api/delete-account` | cookie | `{confirm:"DELETE"}` | deletes everything, clears cookie |
+
+`game` = the localStorage prefix owner id from the hub `GAMES` registry
+(`battleships`, `train-tracks`, `worldplay-ru`, `acrostic-ru`, `krugozor`, `anagram`,
+`ruanagram`, `rucatfish`). Merge rule: section 6.1, implemented once in
+`games-accounts/src/merge.js` and copied byte-identically to
+`app/src/lib/platform/merge.js`.
+Linking a second identity (section 4.3): signed-in user starts the same flow;
+the Worker attaches the new identity to the current user (start URL gets
+`&link=1`). Email identities may be linked automatically only after the link
+in the email was clicked (verified), never from an unverified address.
 
 ## 1. Goal
 
