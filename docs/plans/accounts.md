@@ -339,7 +339,7 @@ Each step ends with a live check: play a day on one profile, see it on the other
 
 ### Status (2026-12-04)
 
-Done: steps 1-4.
+Done: steps 1-5.
 - Backend live: Worker `games-accounts` (repo ImangulovA/games-accounts), D1
   `games-accounts`, served at `imangulov.uk/api` via Service Binding in the
   `imangulov-uk` proxy. Google OAuth (app published, brand verification pending,
@@ -361,8 +361,16 @@ How step 4 was ported (repeat for 5 and 6):
    the header, API-level sync test with a temp user.
 4. Check the game id matches the hub registry (`games-registry.js`).
 
-Step 5 notes: battleships and train_tracks are older platform copies; also bring
-in `platform/streak.js`. Their ids: `battleships`, `train-tracks`.
+- Step 5 (2026-12-04): battleships (3d5d4d7) and train_tracks (329262a). Old
+  platform copies, so `git am` was not used: a script copied account.js,
+  merge.js, AccountButton.svelte, streak.js (+tests), storage.js, stats.js,
+  vite.config.js, tools/acct_mock.mjs, .gitattributes from the template and
+  applied the 4daf7b8 hunks to +layout/+page by text (the template's RU
+  end-screen streak block was NOT taken: these games are English).
+  `GAME.lang = 'en'` added. Stats Workers stay on. Live check passed: temp user
+  inserted into D1 (users + 2 sessions via `wrangler d1 execute --remote`),
+  push on session A, pull on B for both ids, then /api/delete-account.
+  Script: same approach works for step 6 if `git am` conflicts.
 
 Open follow-ups: hub cards use the old streak rule (cabinet uses streak.js);
 "Завершено" counts finished only; collapse the devices list in the cabinet;
