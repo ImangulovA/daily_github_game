@@ -339,7 +339,7 @@ Each step ends with a live check: play a day on one profile, see it on the other
 
 ### Status (2026-12-04)
 
-Done: steps 1-7. Next: step 8 (ru-catfishing).
+Done: steps 1-8 (all games + hub).
 - Backend live: Worker `games-accounts` (repo ImangulovA/games-accounts), D1
   `games-accounts`, served at `imangulov.uk/api` via Service Binding in the
   `imangulov-uk` proxy. Google OAuth (app published, brand verification pending,
@@ -393,7 +393,25 @@ How step 4 was ported (repeat for 5 and 6):
   localStorage; signed-out clean browser sees «Sign in» (hub is `lang="en"`).
   `rucatfish` is in the hub registry but has no server records until step 8.
 
-Open follow-ups: hub cards use the old streak rule (cabinet uses streak.js);
+- Step 8 (2026-12-05): ru-catfishing (game-designer cb5ef1b). account.js,
+  merge.js, AccountButton.svelte copied byte-identically; `lib/game/index.js`
+  is a stub `{id:'rucatfish', lang:'ru'}` for the button. Instead of a custom
+  meta adapter, the day blob now carries the platform meta itself:
+  `lib/acct.js` writeDay() adds finished/finishedAt/updatedAt on every save and
+  queues the push; normalizeLocal() (run in +layout before the button mounts)
+  gives pre-step-8 records `finished` + `finishedAt:null`. Game page waits for
+  the first sync (Играть disabled until then); archive/stats redraw on
+  `acct:synced`. Button sits in the «Все игры» bar; template CSS token names
+  mapped onto the game's tokens there. Live check
+  `tools/accounts_port/rucatfish_check.py` passed (old-format finished day in
+  browser A -> clean browser B sees it finished in the archive; signed-out
+  shows «Войти»). Also fixed: hub registry `anchor` for rucatfish was still
+  2026-06-04 after the game's BASE moved to 2026-06-30 (hub 01fb67f).
+
+Open follow-ups: customize the sign-in email text (Resend template: subject,
+wording, look) and every screen a person goes through when signing up / in
+(sign-in sheet, «check your inbox», expired-link page, first visit to the
+cabinet); hub cards use the old streak rule (cabinet uses streak.js);
 "Завершено" counts finished only; collapse the devices list in the cabinet;
 "won" field.
 
