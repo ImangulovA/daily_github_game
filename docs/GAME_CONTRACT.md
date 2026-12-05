@@ -24,7 +24,13 @@ export const GAME = {
 
   // Share text. Keep it spoiler-free. CONVENTION (2 lines): URL + "#<day> --
   // <summary>" on line 1, a compact emoji tally on line 2.
-  shareLine(result, dayIdx, url) { return `${url} #${dayIdx} -- <summary>\n<emojis>`; }
+  shareLine(result, dayIdx, url) { return `${url} #${dayIdx} -- <summary>\n<emojis>`; },
+
+  // optional, results table (/results/, needs ACCOUNTS_API):
+  scoreLabel: 'Баллы',         // score column title; omit = no score column
+  fmtScore(score) { return String(score); },
+  resultCols(result) { return { Ходы: result.moves }; }, // extra columns, <= 1 KB
+  outcomeOf(result) { return 'solved'; }                  // or 'gave_up'; default: gaveUp / won===false
 };
 ```
 
@@ -101,3 +107,5 @@ Keep these CSS variables available to your component (defined in
 - [ ] Decide `scoreOf` (or return null) and write `shareLine`.
 - [ ] `npm run build` passes; play locally.
 - [ ] (Optional) deploy `backend/`, set `STATS_API`.
+- [ ] Results table: add `GAME.id` to `RANK` in `games-accounts/src/results.js`
+      (score direction + sane range, matching `scoreOf`) and redeploy that Worker.
