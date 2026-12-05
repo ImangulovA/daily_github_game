@@ -16,10 +16,33 @@
   import { fmtTime } from '$lib/platform/timer.js';
   import { resultsEnabled, fetchResults, submitResult, rowName } from '$lib/platform/results.js';
 
+  // Text RU by default, EN when GAME.lang === 'en' (as in AccountButton).
+  const EN = GAME.lang === 'en';
+  const T = EN
+    ? {
+        title: 'Daily leaderboard', prev: 'Previous day', next: 'Next day', play: 'Play this day →',
+        off: 'The leaderboard is not connected yet.',
+        locked: "Today's leaderboard opens once you finish today's puzzle.", playBtn: 'Play',
+        error: 'Could not load the leaderboard. Try again later.', who: 'Who to show',
+        all: 'All', users: 'Signed in', anon: 'Anonymous', loading: 'Loading…',
+        empty: 'Nobody has played this day yet.', emptyFilter: 'Nothing here yet.',
+        players: 'Players', shown: 'shown', player: 'Player', time: 'Time', more: 'Show more',
+        you: 'You', gaveUp: 'gave up', archive: 'from archive', locale: 'en-US'
+      }
+    : {
+        title: 'Таблица дня', prev: 'Предыдущий день', next: 'Следующий день', play: 'Играть этот день →',
+        off: 'Таблица результатов пока не подключена.',
+        locked: 'Таблица сегодняшнего выпуска откроется, когда вы его решите.', playBtn: 'Играть',
+        error: 'Не удалось загрузить таблицу. Попробуйте позже.', who: 'Кого показывать',
+        all: 'Все', users: 'Вошедшие', anon: 'Анонимы', loading: 'Загрузка…',
+        empty: 'В этот день ещё никто не играл.', emptyFilter: 'Здесь пока пусто.',
+        players: 'Игроков', shown: 'показано', player: 'Игрок', time: 'Время', more: 'Показать ещё',
+        you: 'Вы', gaveUp: 'сдался', archive: 'из архива', locale: undefined
+      };
   const FILTERS = [
-    ['all', 'Все'],
-    ['users', 'Вошедшие'],
-    ['anon', 'Анонимы']
+    ['all', T.all],
+    ['users', T.users],
+    ['anon', T.anon]
   ];
 
   let days = $state([]);
@@ -96,56 +119,56 @@
   }
 </script>
 
-<svelte:head><title>Таблица дня · {GAME.title}</title></svelte:head>
+<svelte:head><title>{T.title} · {GAME.title}</title></svelte:head>
 
 <div class="head">
-  <button class="nav" disabled={prevDay === null} onclick={() => go(prevDay)} aria-label="Предыдущий день">←</button>
+  <button class="nav" disabled={prevDay === null} onclick={() => go(prevDay)} aria-label={T.prev}>←</button>
   <div class="title">
-    <h1>Таблица дня</h1>
-    {#if day !== null}<p class="sub">№{day} · {fmtDate(day)}</p>{/if}
+    <h1>{T.title}</h1>
+    {#if day !== null}<p class="sub">{EN ? '#' : '№'}{day} · {fmtDate(day, T.locale)}</p>{/if}
   </div>
-  <button class="nav" disabled={nextDay === null} onclick={() => go(nextDay)} aria-label="Следующий день">→</button>
+  <button class="nav" disabled={nextDay === null} onclick={() => go(nextDay)} aria-label={T.next}>→</button>
 </div>
 
 {#if day !== null}
-  <p class="play"><a href="{base}/?day={day}">Играть этот день →</a></p>
+  <p class="play"><a href="{base}/?day={day}">{T.play}</a></p>
 {/if}
 
 {#if status === 'off'}
-  <p class="muted center">Таблица результатов пока не подключена.</p>
+  <p class="muted center">{T.off}</p>
 {:else if status === 'locked'}
   <div class="card center">
-    <p>Таблица сегодняшнего выпуска откроется, когда вы его решите.</p>
-    <a class="primary" href="{base}/?day={day}">Играть</a>
+    <p>{T.locked}</p>
+    <a class="primary" href="{base}/?day={day}">{T.playBtn}</a>
   </div>
 {:else if status === 'error'}
-  <p class="muted center">Не удалось загрузить таблицу. Попробуйте позже.</p>
+  <p class="muted center">{T.error}</p>
 {:else}
-  <div class="chips" role="group" aria-label="Кого показывать">
+  <div class="chips" role="group" aria-label={T.who}>
     {#each FILTERS as [f, label]}
       <button class="chip" class:on={filter === f} onclick={() => setFilter(f)}>{label}</button>
     {/each}
   </div>
 
   {#if status === 'loading'}
-    <p class="muted center">Загрузка…</p>
+    <p class="muted center">{T.loading}</p>
   {:else if rows.length === 0}
     <p class="muted center">
-      {filter === 'all' ? 'В этот день ещё никто не играл.' : 'Здесь пока пусто.'}
+      {filter === 'all' ? T.empty : T.emptyFilter}
     </p>
   {:else}
     <p class="count muted">
-      Игроков: {data.players}{#if filter !== 'all'}{' · '}показано {data.total}{/if}
+      {T.players}: {data.players}{#if filter !== 'all'}{' · '}{T.shown} {data.total}{/if}
     </p>
     <div class="wrap">
       <table>
         <thead>
           <tr>
             <th class="num">#</th>
-            <th>Игрок</th>
+            <th>{T.player}</th>
             {#if showScore}<th class="num">{GAME.scoreLabel}</th>{/if}
             {#each colKeys as k}<th class="num">{k}</th>{/each}
-            <th class="num">Время</th>
+            <th class="num">{T.time}</th>
           </tr>
         </thead>
         <tbody>
@@ -160,7 +183,7 @@
       </table>
     </div>
     {#if data.next}
-      <p class="center"><button class="ghost-btn" onclick={loadMore} disabled={more}>{more ? 'Загрузка…' : 'Показать ещё'}</button></p>
+      <p class="center"><button class="ghost-btn" onclick={loadMore} disabled={more}>{more ? T.loading : T.more}</button></p>
     {/if}
   {/if}
 {/if}
@@ -170,9 +193,9 @@
     <td class="num">{r.place ?? '—'}</td>
     <td class="name">
       <span class:anon={r.anon}>{rowName(r)}</span>
-      {#if r.me}<span class="badge">Вы</span>{/if}
-      {#if r.outcome === 'gave_up'}<span class="tag">сдался</span>{/if}
-      {#if r.archive}<span class="tag">из архива</span>{/if}
+      {#if r.me}<span class="badge">{T.you}</span>{/if}
+      {#if r.outcome === 'gave_up'}<span class="tag">{T.gaveUp}</span>{/if}
+      {#if r.archive}<span class="tag">{T.archive}</span>{/if}
     </td>
     {#if showScore}<td class="num">{fmtScore(r.score)}</td>{/if}
     {#each colKeys as k}<td class="num">{r.cols?.[k] ?? ''}</td>{/each}

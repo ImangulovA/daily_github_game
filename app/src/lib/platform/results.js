@@ -115,5 +115,6 @@ export async function fetchResults(day, { offset = 0, filter = 'all' } = {}) {
   }
 }
 
-// "Аноним ··54ab" for rows without a public name.
-export const rowName = (row) => (row.name ? row.name : `Аноним ··${row.tag}`);
+// "Аноним ··54ab" ("Anonymous ··54ab" when GAME.lang === 'en') for rows without a public name.
+export const rowName = (row) =>
+  row.name ? row.name : `${GAME.lang === 'en' ? 'Anonymous' : 'Аноним'} ··${row.tag}`;
