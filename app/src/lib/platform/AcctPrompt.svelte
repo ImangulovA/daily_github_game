@@ -43,13 +43,16 @@
 {/if}
 
 <style>
+  /* Tokens differ between games: the template has --ink = text and --border =
+     shorthand; ru-catfishing has --text, --line (border colour) and --ink =
+     shadow only. Fallbacks below work for both. */
   .acct-prompt {
     margin: 16px 0 4px;
-    border: var(--border);
+    border: 2px solid var(--line, var(--ink));
     border-radius: 12px;
     box-shadow: 3px 3px 0 var(--ink);
     background: var(--surface-2, var(--surface));
-    color: var(--ink);
+    color: var(--text, var(--ink));
     padding: 12px 14px;
     text-align: left;
   }
@@ -64,7 +67,7 @@
     flex-wrap: wrap;
   }
   button {
-    border: var(--border);
+    border: 2px solid var(--line, var(--ink));
     border-radius: 9px;
     padding: 7px 14px;
     font: 700 14px var(--sans);
@@ -77,7 +80,7 @@
   }
   .later {
     background: transparent;
-    color: var(--ink);
+    color: var(--text, var(--ink));
   }
   button:active {
     transform: translate(2px, 2px);
