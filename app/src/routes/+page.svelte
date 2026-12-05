@@ -15,6 +15,7 @@
   import { applyUnlockFromUrl, isUnlocked } from '$lib/platform/unlock.js';
   import { computeStats } from '$lib/platform/stats.js';
   import { waitFirstSync } from '$lib/platform/account.js';
+  import { resultsEnabled, submitResult, fetchResults, cachedPlace } from '$lib/platform/results.js';
 
   let dayIdx = $state(0);
   let puzzle = $state(null);
@@ -24,6 +25,7 @@
   let agg = $state(null); // global cross-player numbers for this day
   let untilMidnight = $state('');
   let streak = $state(null); // { current, max, counted } for the end screen
+  let place = $state(null); // { place, players } in the day's results table
 
   // Re-read the streak whenever the end screen shows (localStorage is the source).
   $effect(() => {
@@ -76,6 +78,7 @@
     if (record.finished) {
       view = 'end';
       loadAgg({ settle: true });
+      loadPlace();
     } else if (record.started) {
       timer.start();
       view = 'play';
@@ -132,8 +135,20 @@
     // Wait for the finish to be recorded before reading aggregates, so the end
     // screen counts our own solve. (settle: true adds a short buffer on top, in
     // case D1's read-after-write lags slightly behind the write ack.)
+    loadPlace();
     await submitFinish(dayIdx, ms, GAME.scoreOf ? GAME.scoreOf(record.result) : null);
     loadAgg({ settle: true });
+  }
+
+  // Results table: send the first finish (once; retried on later visits), then
+  // read our place. Silent no-op when accounts/results are off.
+  async function loadPlace() {
+    if (!resultsEnabled()) return;
+    place = cachedPlace(dayIdx);
+    const sent = await submitResult(dayIdx, record);
+    if (sent) place = sent;
+    const d = await fetchResults(dayIdx);
+    if (d?.me) place = { place: d.me.place, players: d.players };
   }
 
   // --- end screen -----------------------------------------------------------
@@ -245,6 +260,13 @@
         </div>
       {/if}
 
+      {#if place}
+        <p class="place">
+          {#if place.place}Вы — <b>{place.place}-й</b> из {place.players}{:else}Игроков: {place.players}{/if}
+          · <a href="{base}/results/?day={dayIdx}">Таблица дня →</a>
+        </p>
+      {/if}
+
       <div class="actions">
         <button class="primary" onclick={share}>Поделиться</button>
         <a class="ghost" href="{base}/stats">Вся статистика →</a>
@@ -285,6 +307,14 @@
     margin-top: 4px;
     color: var(--muted);
     font-size: 13px;
+  }
+  .place {
+    margin: 4px 0 14px;
+    font-size: 16px;
+  }
+  .place a {
+    color: var(--ink);
+    font-weight: 600;
   }
   .status {
     text-align: center;

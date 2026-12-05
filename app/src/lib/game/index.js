@@ -38,6 +38,18 @@ export const GAME = {
     return result && typeof result.moves === 'number' ? -result.moves : null;
   },
 
+  // Results table (routes/results, platform/results.js), all optional:
+  //   scoreLabel: column title for scoreOf (omit when the score is not meant for
+  //     people, like the negative moves here); fmtScore(score) formats it.
+  //   resultCols(result): {<column title>: short value} stored with the result
+  //     (<= 1 KB) and shown as extra columns.
+  //   outcomeOf(result): 'solved' | 'gave_up' (default: gaveUp or won === false -> gave_up).
+  // Ranking is on the server (games-accounts/src/results.js RANK): solved first,
+  // higher scoreOf, then less time. Register a new GAME.id there before launch.
+  resultCols(result) {
+    return typeof result?.moves === 'number' ? { Ходы: result.moves } : null;
+  },
+
   // Spoiler-free share text. CONVENTION (2 lines): the URL + "#<day> -- <result
   // summary>" on line 1, then a compact emoji tally on line 2. Receive the result
   // blob, the day index, and the bare share URL.

@@ -6,6 +6,7 @@
   import { base } from '$app/paths';
   import { GAME } from '$lib/game/index.js';
   import AccountButton from '$lib/platform/AccountButton.svelte';
+  import { ACCOUNTS_API } from '$lib/config.js';
 
   let { children } = $props();
   let theme = $state('light');
@@ -29,6 +30,7 @@
   <a class="brand" href="{base}/">{GAME.title}</a>
   <nav>
     <a href="{base}/archive">Архив</a>
+    {#if ACCOUNTS_API}<a href="{base}/results">Таблица</a>{/if}
     <a href="{base}/stats">Статистика</a>
     <button class="themebtn" onclick={toggle} aria-label="Сменить тему">
       {theme === 'light' ? '🌙' : '☀️'}
