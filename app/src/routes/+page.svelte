@@ -263,7 +263,7 @@
       {#if place}
         <p class="place">
           {#if place.place}Вы — <b>{place.place}-й</b> из {place.players}{:else}Игроков: {place.players}{/if}
-          · <a href="{base}/results/?day={dayIdx}">Таблица дня →</a>
+          · <a href="{base}/results?day={dayIdx}">Таблица дня →</a>
         </p>
       {/if}
 
