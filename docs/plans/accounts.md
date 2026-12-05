@@ -408,10 +408,19 @@ How step 4 was ported (repeat for 5 and 6):
   shows «Войти»). Also fixed: hub registry `anchor` for rucatfish was still
   2026-06-04 after the game's BASE moved to 2026-06-30 (hub 01fb67f).
 
-Open follow-ups: customize the sign-in email text (Resend template: subject,
-wording, look) and every screen a person goes through when signing up / in
-(sign-in sheet, «check your inbox», expired-link page, first visit to the
-cabinet); hub cards use the old streak rule (cabinet uses streak.js);
+- Sign-in mail and screens (2026-12-05, beads s-2q2). Worker
+  (games-accounts dd7ecac, `src/mailtext.js`): one language per mail (start
+  request `lang`, else Accept-Language, else RU); HTML mail in the site look;
+  confirm page "Остался один шаг" in the same look; EN links carry `l=en`, a
+  dead EN link goes to `/account/?error=link&lang=en`. Hub (4fbeb80): sheet
+  and cabinet show the spam / 15-minute hint, «Отправить ещё раз», «Другой
+  адрес»; cabinet name field has a label and a "who sees it" hint, maxlength
+  40. Games: AccountButton.svelte + account.js (template 7a261d4) copied to
+  all 9 games, sends `lang`; ru-catfishing also needed nav.hubbar z-index 10
+  (d54599c): the sheet was under the page cards. krugozor commit d787902 is
+  local only, goes out with the s-n4m results-table push.
+
+Open follow-ups: hub cards use the old streak rule (cabinet uses streak.js);
 "Завершено" counts finished only; collapse the devices list in the cabinet;
 "won" field.
 
